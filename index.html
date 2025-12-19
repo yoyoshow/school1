@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO-TOKYO ARCHIVE | 사회·문화적 분석</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --akira-red: #E30613;
+            --cyber-white: #FFFFFF;
+            --soft-gray: #F2F2F2;
+            --cyber-black: #050505;
+            --glow-red: rgba(227, 6, 19, 0.4);
+            --bg-color: var(--cyber-white);
+            --text-color: var(--cyber-black);
+            --nav-bg: rgba(255, 255, 255, 0.9);
+            --card-bg: #FFFFFF;
+            --accent-border: #000000;
+            --grid-color: rgba(0, 0, 0, 0.05);
+        }
+
+        body.dark-mode {
+            --bg-color: #000000;
+            --text-color: #FFFFFF;
+            --nav-bg: rgba(0, 0, 0, 0.95);
+            --card-bg: #0d0d0d;
+            --soft-gray: #111111;
+            --accent-border: var(--akira-red);
+            --grid-color: rgba(227, 6, 19, 0.15);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Noto Sans KR', sans-serif;
+            line-height: 1.6;
+            overscroll-behavior-y: none;
+            scroll-behavior: smooth;
+            position: relative;
+            overflow-x: hidden;
+            transition: background-color 0.4s steps(4), color 0.4s steps(4);
+            word-break: keep-all;
+        }
+
+        /* 배경 그리드 및 테크니컬 효과 */
+        .bg-tech-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        .bg-tech-overlay::after {
+            content: "CAUTION // SYSTEM_OVERLOAD // NEO_TOKYO_PROJECT";
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15vw;
+            font-weight: 900;
+            color: var(--grid-color);
+            top: 20%;
+            left: -5%;
+            transform: rotate(-15deg);
+            white-space: nowrap;
+            opacity: 0.5;
+        }
+
+        /* 사이버펑크 노이즈 & 스캔라인 */
+        .cyber-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 10000;
+        }
+
+        .cyber-overlay::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.08;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        
+        body.dark-mode .cyber-overlay::before {
+            opacity: 0.2;
+            animation: noise-move 0.2s infinite;
+        }
+
+        @keyframes noise-move {
+            0% { transform: translate(0,0); }
+            50% { transform: translate(-1%, -1%); }
+            100% { transform: translate(1%, 1%); }
+        }
+
+        .cyber-overlay::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.05) 50%);
+            background-size: 100% 3px;
+            pointer-events: none;
+        }
+
+        /* HUD 모서리 */
+        .hud-corner {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--akira-red);
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        .top-left { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+        .top-right { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+        .bottom-left { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+        .bottom-right { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        .hero-background {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background-color: var(--soft-gray);
+            background-image: url('https://www.fakemagazine.kr/content/images/2024/11/------1.png'); 
+            background-size: cover;
+            background-position: center;
+            filter: contrast(1.1) brightness(0.95);
+            transition: filter 0.5s ease;
+        }
+
+        body.dark-mode .hero-background {
+            filter: contrast(1.8) brightness(0.3) grayscale(0.8);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to right, var(--bg-color) 15%, transparent 70%);
+            z-index: 0;
+            transition: background 0.5s ease;
+        }
+
+        .cyber-text-glow {
+            text-shadow: 0 0 10px var(--glow-red);
+        }
+
+        .img-container {
+            background-color: #111;
+            border: 2px solid var(--accent-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transition: border 0.4s;
+        }
+
+        .img-container img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s, filter 0.5s;
+        }
+
+        .cyber-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(128, 128, 128, 0.3);
+            padding: 3rem;
+            position: relative;
+            box-shadow: 15px 15px 0px rgba(227, 6, 19, 0.1);
+            transition: background 0.4s, border 0.4s;
+        }
+
+        .red-accent {
+            width: 6px;
+            background-color: var(--akira-red);
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            box-shadow: 2px 0 10px var(--glow-red);
+        }
+
+        section {
+            padding: 10rem 0;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.1);
+        }
+
+        nav {
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(15px);
+            transition: background-color 0.4s, border-color 0.4s;
+            border-bottom: 2px solid var(--accent-border);
+        }
+
+        .theme-toggle {
+            cursor: pointer;
+            border: 2px solid var(--text-color);
+            padding: 6px 16px;
+            font-size: 11px;
+            font-weight: 900;
+            transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes chaos-glitch {
+            0% { clip-path: inset(10% 0 30% 0); transform: translate(-5px, 0); }
+            20% { clip-path: inset(40% 0 10% 0); transform: translate(5px, 0); }
+            40% { clip-path: inset(70% 0 5% 0); transform: translate(-10px, 5px); }
+            60% { clip-path: inset(5% 0 80% 0); transform: translate(10px, -5px); }
+            80% { clip-path: inset(15% 0 45% 0); transform: translate(-2px, 2px); }
+            100% { clip-path: inset(10% 0 30% 0); transform: translate(0, 0); }
+        }
+
+        body.dark-mode .glitch-active {
+            animation: chaos-glitch 0.4s infinite;
+            display: inline-block;
+            color: var(--akira-red);
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="chaos-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-17.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 배경 레이어 -->
+    <div class="bg-tech-overlay"></div>
+    <div class="cyber-overlay"></div>
+    <div class="hud-corner top-left"></div>
+    <div class="hud-corner top-right"></div>
+    <div class="hud-corner bottom-left"></div>
+    <div class="hud-corner bottom-right"></div>
+
+    <nav class="fixed top-0 w-full z-[100] px-10 py-5 flex justify-between items-center">
+        <div class="flex items-center gap-6 group">
+            <span class="orbitron text-4xl font-black text-[#E30613] tracking-tighter cursor-pointer" onclick="window.scrollTo(0,0)">AKIRA</span>
+            <div class="h-8 w-[2px] bg-current opacity-10 hidden sm:block"></div>
+            <span class="mono text-[10px] opacity-60 pt-1 hidden sm:block tracking-widest">STABLE_VER_15.0 // BG_SYSTEM_EXPANSION</span>
+        </div>
+        
+        <div class="flex items-center gap-10">
+            <div class="flex gap-4 lg:gap-8 orbitron text-[11px] font-bold tracking-[0.2em] uppercase">
+                <a href="#setting" class="hover:text-[#E30613] transition-colors">01_City</a>
+                <a href="#urban" class="hover:text-[#E30613] transition-colors">02_Urban</a>
+                <a href="#bike" class="hover:text-[#E30613] transition-colors">03_Bike</a>
+                <a href="#fashion" class="hover:text-[#E30613] transition-colors">04_Style</a>
+            </div>
+            
+            <div class="theme-toggle mono orbitron uppercase" id="theme-btn">
+                Theme: <span id="theme-status">Stable</span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative pt-60 pb-32 px-10 border-b-4 border-current overflow-hidden">
+        <div class="hero-background"></div>
+        <div class="hero-overlay"></div>
+
+        <div class="mega-container relative z-10">
+            <div class="inline-block bg-[#E30613] text-white px-5 py-2 mono text-xs mb-10 shadow-xl">REPORT_ID: 1988-2019-2040 // TOP_SECRET</div>
+            <div class="max-w-4xl">
+                <h1 class="orbitron text-8xl md:text-[11rem] font-black tracking-tighter leading-[0.85] mb-14 drop-shadow-2xl glitch-active">
+                    NEO<br><span class="text-[#E30613] cyber-text-glow">TOKYO</span>
+                </h1>
+                <div class="space-y-10 border-l-8 border-current pl-10">
+                    <p class="text-5xl md:text-6xl font-black leading-tight tracking-tighter uppercase italic">
+                        아키라: 사회·문화적 분석
+                    </p>
+                    <p class="text-xl md:text-2xl font-medium opacity-80 leading-relaxed max-w-2xl bg-white/40 backdrop-blur-sm p-4">
+                        20세기 사이버펑크의 정점이자 미래 도시의 전범이 된 네오 도쿄의 기술적 토대와 사회적 정체성을 분석합니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="mega-container px-10">
+        <!-- Section 01: Future City -->
+        <section id="setting">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+                <div class="lg:col-span-4">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-[2px] bg-[#E30613]"></div>
+                        <span class="mono text-[#E30613] font-black tracking-widest uppercase">Chapter_01</span>
+                    </div>
+                    <h2 class="orbitron text-5xl font-black mb-10 tracking-tight glitch-active">미래_도시</h2>
+                    <p class="opacity-70 text-lg leading-loose font-medium">
+                        아키라의 시대적 배경은 기술의 정점에 도달한 미래 도시를 무대로 합니다. 네오 도쿄의 압도적인 미래적 기술력을 강조하며, 마천루와 네온사인의 대조를 보여줍니다.
+                    </p>
+                </div>
+                <div class="lg:col-span-8">
+                    <div class="img-container h-[550px] mb-8 shadow-[20px_20px_0px_#E30613]">
+                        <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExNzAzbzVsd3V2eGxhY2Z0ZTYwZG5qbmg1MzcwNWJ0bzhnd3hodXd0ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ROUXN6hzDgyf6/giphy.gif" alt="[네오 도쿄 전경]">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 02: Medical Tech -->
+        <section id="urban">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-20 items-center">
+                <div class="lg:col-span-7 order-2 lg:order-1">
+                    <div class="img-container h-[650px] shadow-[-20px_20px_0px_var(--akira-red)]">
+                        <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmU4dnR4NnVjYnhkNzVvNW5iZ2phbGcxYjJjaHI1OXhna3hrcDEwNSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/jy80UaQGDewJQuN0CN/giphy.gif" alt="[실험적인 의학 기술]">
+                    </div>
+                </div>
+                <div class="lg:col-span-5 order-1 lg:order-2">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-[2px] bg-[#E30613]"></div>
+                        <span class="mono text-[#E30613] font-black tracking-widest uppercase">Chapter_02</span>
+                    </div>
+                    <h2 class="orbitron text-5xl font-black mb-10 tracking-tight glitch-active">의학_기술</h2>
+                    <div class="cyber-card">
+                        <div class="red-accent"></div>
+                        <p class="text-2xl font-black leading-tight mb-6 uppercase italic">실험체와 진화의 경계</p>
+                        <p class="opacity-60 text-base leading-relaxed font-medium">
+                            네오 도쿄의 마천루 이면에는 금기시된 의학 실험이 존재합니다. 인류의 한계를 넘어서는 초능력 개발과 그로 인한 신체적 변이를 보여줍니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 03: Bike Combat & DIY Tech -->
+        <section id="bike">
+            <div class="text-center mb-24">
+                <span class="mono text-[#E30613] font-black tracking-widest block mb-4">Chapter_03</span>
+                <h2 class="orbitron text-6xl font-black mb-6 tracking-tighter glitch-active">바이크전투_씬</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                <div class="lg:col-span-2">
+                    <div class="img-container h-[500px]">
+                        <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExYXM2d29leXkwZjFlMHY1anpyMmN4djhpMGo4a3lpYW9iN2Q1aGJuZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/12CSpwCtoy1Vfy/giphy.gif" alt="[바이크 슬라이딩]">
+                    </div>
+                    <div class="mt-10 p-10 bg-[#E30613] text-white">
+                        <h3 class="orbitron text-3xl font-black mb-6 glitch-active">YOUTH & HIGH-TECH DIY</h3>
+                        <p class="text-lg leading-relaxed opacity-90 font-medium">
+                            주인공 카네다가 모는 상징적인 붉은 바이크는 미래 도시의 기술적 보편성을 상징합니다. 네오 도쿄의 과학기술은 청소년들이 직접 부품을 구하고 시스템을 개조할 수 있을 만큼 고도로 정밀하면서도 일상에 깊게 침투해 있습니다. 이는 단순히 기계를 다루는 수준을 넘어, 기성세대의 질서에 저항하는 청소년들의 **기술적 독립성**을 보여주는 중요한 지표입니다.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex lg:flex-col flex-row gap-8">
+                    <div class="img-container w-full h-full min-h-[240px]">
+                        <img src="https://dcimg1.dcinside.com/viewimage.php?id=3eb4de21e9d73ab360b8dab04785736f&no=24b0d769e1d32ca73de983fa11d02831c6c0b61130e4349ff064c41af0d9cfa9ea75e8bfc0ed46d8333c787a49d81c3026681d9310af6b4840acca4a423cd34823f87c1f06a7d26d62011c718028d8c22924710f32ac802b88328c1454ada31260" alt="[바이크 전투 추격]">
+                    </div>
+                    <div class="img-container w-full h-full min-h-[240px]">
+                        <img src="https://dcimg1.dcinside.com/viewimage.php?id=3eb4de21e9d73ab360b8dab04785736f&no=24b0d769e1d32ca73de983fa11d02831c6c0b61130e4349ff064c41af0d9cfa9ea75e8bfc0ed46d8333c787a49d81c3026681d9310af6b4840acc919173ed31aafe7aea1067c2427739b2250fb116dac0d0cbb2796e68924fd9da1ecc4d5150f50" alt="[카네다 근접]">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 04: Fashion & Subculture -->
+        <section id="fashion">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+                <div class="lg:col-span-6">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-[2px] bg-[#E30613]"></div>
+                        <span class="mono text-[#E30613] font-black tracking-widest uppercase">Chapter_04</span>
+                    </div>
+                    <h2 class="orbitron text-5xl font-black mb-10 tracking-tight glitch-active">패션_서브컬처</h2>
+                    <div class="space-y-8">
+                        <p class="text-3xl font-black italic tracking-tighter leading-tight">
+                            "의상은 캐릭터의 또 다른 목소리이다."
+                        </p>
+                        <p class="opacity-70 text-lg leading-loose font-medium">
+                            아키라에 등장하는 인물들의 패션은 단순히 미래적 디자인을 넘어, 각자의 독립적인 개성과 사회에 대한 반항심을 상징합니다. 
+                            카네다의 상징적인 레드 가죽 재킷은 폭주족 리더로서의 강한 자아와 에너지를 극명하게 보여줍니다.
+                        </p>
+                        <ul class="mono text-sm space-y-4 pt-6 border-t border-current opacity-60">
+                            <li>> ITEM_01: KANEDA_RED_JACKET</li>
+                            <li>> ITEM_02: CAPSULE_GRAPHIC_PRINT</li>
+                            <li>> ITEM_03: MILITARY_SURPLUS_INFLUENCE</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="lg:col-span-6">
+                    <div class="img-container h-[500px] shadow-[20px_20px_0px_var(--akira-red)]">
+                        <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExMHhtbnpxaTB4eWVyaGpoY2U2MWo0Z3A0em45MW5yZTN0cG04Y2Z3biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/rxjw6cazKb4pW/giphy.gif" alt="[아키라 스타일]">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-black text-white py-32 px-10 mt-32 relative overflow-hidden border-t-2 border-[#E30613]">
+        <div class="mega-container flex flex-col md:flex-row justify-between items-end gap-16">
+            <div class="space-y-6">
+                <div class="orbitron text-8xl font-black tracking-tighter text-white glitch-active">AKIRA</div>
+                <p class="mono text-sm text-white/40 tracking-[0.4em] font-bold">NEO-TOKYO COMMITTEE © 1988-2025</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const themeBtn = document.getElementById('theme-btn');
+        const themeStatus = document.getElementById('theme-status');
+        const body = document.body;
+        const audio = document.getElementById('chaos-music');
+        
+        audio.volume = 0.3;
+
+        themeBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            const isDark = body.classList.contains('dark-mode');
+            themeStatus.innerText = isDark ? 'Chaos' : 'Stable';
+            
+            // 테마 전환 시 화면 반전 효과 (글리치 느낌 강화)
+            body.style.filter = 'invert(1) contrast(2)';
+            setTimeout(() => { body.style.filter = 'none'; }, 150);
+
+            if (isDark) { 
+                audio.play().catch(e => {}); 
+            } else { 
+                audio.pause(); 
+                audio.currentTime = 0; 
+            }
+        });
+
+        // 스크롤 애니메이션
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(50px)';
+            section.style.transition = 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
